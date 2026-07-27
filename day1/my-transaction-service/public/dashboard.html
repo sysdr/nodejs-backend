@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transaction API — Day 1 Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1e3a5f 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin-bottom: 1.5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+    .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .value { font-size: 1.8rem; font-weight: 700; margin-top: 0.35rem; color: var(--accent); }
+    .value.ok { color: var(--ok); }
+    .value.bad { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid #334155; }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #0ea5e920;
+      color: var(--accent);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Transaction API Dashboard</h1>
+  <p class="sub">Live metrics from <code>/metrics</code> · auto-refresh 1s · Day 1 bootstrap</p>
+
+  <div class="grid">
+    <div class="card"><div class="label">Requests</div><div class="value" id="requestsTotal">0</div></div>
+    <div class="card"><div class="label">Accepted</div><div class="value ok" id="transactionsAccepted">0</div></div>
+    <div class="card"><div class="label">Rejected</div><div class="value bad" id="transactionsRejected">0</div></div>
+    <div class="card"><div class="label">Acceptance %</div><div class="value" id="acceptanceRate">0</div></div>
+    <div class="card"><div class="label">Total Amount</div><div class="value" id="totalAmountAccepted">0</div></div>
+    <div class="card"><div class="label">Last Amount</div><div class="value" id="lastAmount">0</div></div>
+    <div class="card"><div class="label">Uptime (s)</div><div class="value" id="uptimeSec">0</div></div>
+    <div class="card"><div class="label">Last Currency</div><div class="value" id="lastCurrency">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:0.75rem">Recent requests</div>
+    <table>
+      <thead><tr><th>Time</th><th>Method</th><th>Path</th><th>Status</th><th>ms</th></tr></thead>
+      <tbody id="recent"></tbody>
+    </table>
+    <p style="margin-top:1rem;color:var(--muted);font-size:0.85rem">
+      Last TX: <span class="pill" id="lastTransactionId">none</span>
+    </p>
+  </div>
+
+  <script>
+    async function refresh() {
+      try {
+        const res = await fetch('/metrics');
+        const m = await res.json();
+        const set = (id, v) => { document.getElementById(id).textContent = v; };
+        set('requestsTotal', m.requestsTotal);
+        set('transactionsAccepted', m.transactionsAccepted);
+        set('transactionsRejected', m.transactionsRejected);
+        set('acceptanceRate', m.acceptanceRate + '%');
+        set('totalAmountAccepted', Number(m.totalAmountAccepted).toFixed(2));
+        set('lastAmount', Number(m.lastAmount || 0).toFixed(2));
+        set('uptimeSec', m.uptimeSec);
+        set('lastCurrency', m.lastCurrency || '—');
+        set('lastTransactionId', m.lastTransactionId || 'none');
+        const tb = document.getElementById('recent');
+        tb.innerHTML = (m.recent || []).slice(0, 12).map(r =>
+          `<tr><td>${r.at}</td><td>${r.method}</td><td>${r.path}</td><td>${r.status}</td><td>${r.ms}</td></tr>`
+        ).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

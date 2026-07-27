@@ -1,0 +1,16 @@
+{
+  "name": "my-transaction-service",
+  "version": "1.0.0",
+  "description": "Day 1 Transaction API with metrics dashboard",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "bash tests/test_api.sh",
+    "demo": "bash scripts/demo.sh"
+  },
+  "keywords": ["express", "transactions", "api"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
