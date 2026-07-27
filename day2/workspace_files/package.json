@@ -1,0 +1,21 @@
+{
+  "name": "day2-idempotent-writes",
+  "version": "1.0.0",
+  "description": "Node.js backend with idempotent transaction writes",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --verbose --forceExit --detectOpenHandles",
+    "demo": "bash demo.sh"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "pg": "^8.13.0",
+    "uuid": "^10.0.0",
+    "prom-client": "^15.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

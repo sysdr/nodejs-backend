@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 - Idempotent Writes Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  .header { background: linear-gradient(135deg, #1e293b, #334155); padding: 20px 30px; border-bottom: 2px solid #3b82f6; }
+  .header h1 { font-size: 1.5rem; color: #60a5fa; }
+  .header p { color: #94a3b8; font-size: 0.9rem; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 20px 30px; }
+  .card { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+  .card .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+  .card .value { font-size: 2rem; font-weight: 700; margin-top: 8px; color: #f8fafc; }
+  .card.green .value { color: #4ade80; }
+  .card.blue .value { color: #60a5fa; }
+  .card.yellow .value { color: #facc15; }
+  .card.red .value { color: #f87171; }
+  .card.purple .value { color: #c084fc; }
+  .section { padding: 10px 30px 20px; }
+  .section h2 { font-size: 1.1rem; color: #94a3b8; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; }
+  th { background: #334155; padding: 10px 14px; text-align: left; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; }
+  td { padding: 10px 14px; border-top: 1px solid #334155; font-size: 0.9rem; }
+  .status-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+  .status-completed { background: #166534; color: #4ade80; }
+  .status-healthy { background: #166534; color: #4ade80; }
+  .status-unhealthy { background: #7f1d1d; color: #f87171; }
+  .refresh-bar { display: flex; align-items: center; gap: 12px; padding: 10px 30px; }
+  .refresh-bar button { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+  .refresh-bar button:hover { background: #2563eb; }
+  .refresh-bar .auto { font-size: 0.8rem; color: #64748b; }
+  #lastUpdate { font-size: 0.8rem; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Day 2: Idempotent Writes Dashboard</h1>
+  <p>Real-time metrics for transaction processing with idempotency</p>
+</div>
+<div class="refresh-bar">
+  <button onclick="fetchAll()">Refresh Now</button>
+  <span class="auto">Auto-refresh: 3s</span>
+  <span id="lastUpdate"></span>
+</div>
+<div class="grid">
+  <div class="card green"><div class="label">Transactions Created</div><div class="value" id="txCreated">-</div></div>
+  <div class="card yellow"><div class="label">Idempotent Hits</div><div class="value" id="idempotentHits">-</div></div>
+  <div class="card blue"><div class="label">Total HTTP Requests</div><div class="value" id="httpTotal">-</div></div>
+  <div class="card purple"><div class="label">Avg Request Duration</div><div class="value" id="avgDuration">-</div></div>
+  <div class="card red"><div class="label">DB Connections</div><div class="value" id="dbConns">-</div></div>
+  <div class="card green"><div class="label">Health Status</div><div class="value" id="healthStatus">-</div></div>
+</div>
+<div class="section">
+  <h2>Recent Transactions</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Idempotency Key</th><th>Amount</th><th>Currency</th><th>Status</th><th>Created At</th></tr></thead>
+    <tbody id="txTable"><tr><td colspan="6" style="text-align:center;color:#64748b">Loading...</td></tr></tbody>
+  </table>
+</div>
+<script>
+function parseMetric(text, name) {
+  const lines = text.split('\n');
+  let total = 0;
+  for (const line of lines) {
+    if (line.startsWith(name + '{') || line.startsWith(name + ' ')) {
+      const parts = line.split(' ');
+      const val = parseFloat(parts[parts.length - 1]);
+      if (!isNaN(val)) total += val;
+    }
+  }
+  return total;
+}
+
+function parseBucketAvg(text, name) {
+  const sumMatch = text.match(new RegExp('^' + name + '_sum(?:\\{[^}]*\\})?\\s+([\\d.]+)', 'm'));
+  const countMatch = text.match(new RegExp('^' + name + '_count(?:\\{[^}]*\\})?\\s+([\\d.]+)', 'm'));
+  if (sumMatch && countMatch) {
+    const s = parseFloat(sumMatch[1]), c = parseFloat(countMatch[1]);
+    return c > 0 ? (s / c * 1000).toFixed(1) + 'ms' : '0ms';
+  }
+  return '-';
+}
+
+async function fetchAll() {
+  try {
+    const [metricsRes, healthRes, txRes] = await Promise.all([
+      fetch('/metrics').then(r => r.text()),
+      fetch('/api/health').then(r => r.json()).catch(() => ({ status: 'unhealthy' })),
+      fetch('/api/transactions').then(r => r.json()).catch(() => []),
+    ]);
+
+    document.getElementById('txCreated').textContent = parseMetric(metricsRes, 'transactions_created_total');
+    document.getElementById('idempotentHits').textContent = parseMetric(metricsRes, 'idempotent_hits_total');
+    document.getElementById('httpTotal').textContent = parseMetric(metricsRes, 'http_requests_total');
+    document.getElementById('avgDuration').textContent = parseBucketAvg(metricsRes, 'http_request_duration_seconds');
+    document.getElementById('dbConns').textContent = parseMetric(metricsRes, 'active_db_connections');
+
+    const h = document.getElementById('healthStatus');
+    h.textContent = healthRes.status === 'healthy' ? 'Healthy' : 'Unhealthy';
+    h.parentElement.className = healthRes.status === 'healthy' ? 'card green' : 'card red';
+
+    const tbody = document.getElementById('txTable');
+    if (txRes.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b">No transactions yet</td></tr>';
+    } else {
+      tbody.innerHTML = txRes.map(t => `<tr>
+        <td title="${t.id}">${t.id.substring(0,8)}...</td>
+        <td>${t.idempotency_key}</td>
+        <td>${parseFloat(t.amount).toFixed(2)}</td>
+        <td>${t.currency}</td>
+        <td><span class="status-badge status-${t.status}">${t.status}</span></td>
+        <td>${new Date(t.created_at).toLocaleString()}</td>
+      </tr>`).join('');
+    }
+
+    document.getElementById('lastUpdate').textContent = 'Updated: ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    console.error('Dashboard fetch error:', e);
+  }
+}
+
+fetchAll();
+setInterval(fetchAll, 3000);
+</script>
+</body>
+</html>
