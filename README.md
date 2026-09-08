@@ -1,22 +1,45 @@
-## [course Link](https://systemdrd.com/courses/to-node-js-backend-express-apis-auth-from/)
+# Node.js Backend: Express, APIs & Auth — From Startup to Hardened Service
 
-## Why This Course?
+**2 full lessons from this course are free to read — no signup, no card.** This repository holds the working code for those lessons.
 
-The internet is awash with "how-to" guides for building a Node.js API, but few prepare you for the gnawing anxiety of operating that API at 3 AM when a critical dependency fails. Most curricula teach the happy path; this course reveals the ditches, the detours, and the dead ends. You'll learn not just to *build* a Node.js backend with Express, but to *fortify* it against the inevitable chaos of production. We move beyond theoretical discussions of "scalability" and "resilience" to the concrete mechanisms: how Kafka's ISR shrinks under broker lag, why retries are the leading cause of cascading failure, and what clock skew silently does to lease-based leadership. By the end, you won't just have a working API; you'll have the muscle memory for debugging, securing, and hardening it against the pressures of real-world traffic and failure.
+[![Free lessons](https://img.shields.io/badge/free_lessons-2-16703E?style=flat-square)](https://systemdrd.com/courses/to-node-js-backend-express-apis-auth-from/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) [![Course](https://img.shields.io/badge/full_course-8_lessons-D92B21?style=flat-square)](https://systemdrd.com/courses/to-node-js-backend-express-apis-auth-from/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) [![Topic](https://img.shields.io/badge/Backend_Engineering-informational?style=flat-square)](https://systemdrd.com/courses/to-node-js-backend-express-apis-auth-from/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend)
 
-## What You'll Build
+> Lesson one builds the working thing. Then you *wire Up Its First Endpoint* — and fixing what you just broke is where the engineering actually is.
 
-You will construct "The Secure Ledger API," a single, continuously evolving backend service for recording and retrieving immutable transaction-like events. Starting as a minimal Express server, it will progressively gain robust data persistence via PostgreSQL, secure authentication and fine-grained authorization using JWTs and refresh tokens, and advanced resilience patterns like circuit breakers and rate limiting. The final system will be instrumented with production-grade observability (metrics, tracing), capable of withstanding simulated dependency failures, gracefully degrading under load, and providing the diagnostic data needed to diagnose and recover from cascading failures on your local machine.
+## Start with the free lessons
 
-## Who Should Take This Course?
+Each lesson is the same one a paying subscriber reads — the full text, not a preview. The code for it is in this repository.
 
-This course is designed for anyone who needs to build or understand modern backend services, from the ground up to production readiness.
-*   **Software Engineers & Developers:** Gain practical experience building a secure, resilient Node.js API, understanding the trade-offs in design and implementation that aren't obvious until systems break. This prepares you for mid-level backend roles.
-*   **Systems Programmers & SREs:** Explore the failure modes and recovery strategies for a typical API service, learning how to instrument for observability and design for resilience against real-world incidents.
-*   **Software Architects & Designers:** Develop a deeper intuition for the operational costs and architectural complexities of API design, authentication, and error handling, enabling more informed system design choices.
-*   **Product Managers:** Acquire the technical vocabulary and understanding of system constraints (e.g., consistency models, security implications, operational overhead) to make better-informed feature and roadmap decisions.
+| | Read the lesson | Code in this repo |
+|---|---|---|
+| **Day 1** | [Bootstrap a Transaction API — and Wire Up Its First Endpoint](https://systemdrd.com/lessons/a-and-bootstrap-transaction-api-wire-up/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) | [`day1/`](day1) |
+| **Day 2** | [Persist Transaction Data to Postgres — with Idempotent Writes](https://systemdrd.com/lessons/to-persist-transaction-data-postgres-with/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) | [`day2/`](day2) |
 
-## What Makes This Course Different?
+## The rest of the course — 8 lessons
 
-Our defining trait: **every single lesson ends with the learner having built, run, tested, and broken a real working system on their own machine.** This course is structured as a dependency graph, not a topic list; each day builds directly on the previous, culminating in one continuously-evolved system. We integrate "failure days" into every module, where you deliberately inject chaos—killing processes, partitioning networks, saturating resources—to observe and fix the emergent failure modes. We teach the unglamorous but critical aspects of production systems: configuration management, schema evolution, backpressure, and the on-call observability that keeps systems alive. This isn't theoretical; it's the operational reality of distributed systems.
+<details><summary>Full curriculum (8 lessons)</summary>
 
+- Day 1: Bootstrap a Transaction API — and Wire Up Its First Endpoint — **free, above**
+- Day 2: Persist Transaction Data to Postgres — with Idempotent Writes — **free, above**
+- Day 3: Authenticate API Requests with JWTs — and Fail Fast on Bad Tokens
+- Day 4: Simulate Database Failure & Implement Circuit Breakers — and Watch the API Degrade Gracefully
+- Day 5: Implement Role-Based Authorization & Refresh Tokens — and Revoke a Compromised Session
+- Day 6: Instrument API with Metrics and Tracing — and Pinpoint a Latency Hotspot
+- Day 7: Guard Against Overload with Rate Limiting & Resource Isolation — and Witness Backpressure
+- Day 8: Load Test the System to Capacity & Analyze a Cascading Failure — and Write the Post-Mortem
+
+</details>
+
+## Get the whole course
+
+**$99 one-off.** No subscription.
+
+- All 8 lessons, written to the same depth as the 2 free ones above
+- The complete source repository, one commit per lesson, beyond the 2 lessons here
+- Every later lesson builds on the code in this repo, so nothing is thrown away
+
+### [Read the free lessons first →](https://systemdrd.com/courses/to-node-js-backend-express-apis-auth-from/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend)
+
+---
+
+Part of [SystemDR](https://systemdrd.com/courses/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) — hands-on engineering courses where you build the system, break it, and fix it. [All courses](https://systemdrd.com/courses/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend) · [Free lessons across every course](https://systemdrd.com/trial-lessons/?utm_source=github&utm_medium=readme&utm_campaign=nodejs-backend)
